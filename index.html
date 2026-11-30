@@ -11,6 +11,13 @@
   try {
     var s = q.get("state") || "";
     var st = JSON.parse(atob(s.replace(/-/g, "+").replace(/_/g, "/")));
+    if (st.a === "app") {   // iPhone/iPad app: hand the code back through its custom URL scheme
+      var ap = new URLSearchParams();
+      ["code", "error", "state"].forEach(function (k) { if (q.get(k)) ap.set(k, q.get(k)); });
+      m.innerHTML = 'Torno all\'app… <a href="infusedrive://callback?' + ap.toString() + '">Apri Infuse Drive</a>';
+      location.replace("infusedrive://callback?" + ap.toString());
+      return;
+    }
     var h = String(st.h || "");
     var ok = /^(127\.0\.0\.1|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|[A-Za-z0-9-]+\.local)$/.test(h);
     if (!ok) throw new Error("host non valido");
