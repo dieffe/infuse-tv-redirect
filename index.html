@@ -5,7 +5,7 @@
 </head><body><div id="m">Collegamento con l'Apple TV…</div>
 <script>
 // OAuth redirect relay: forwards Google's ?code&state to the Apple TV on the local network.
-// state = base64url(JSON {h: "<tv host>", n: "<nonce>"}). Only private/.local hosts are allowed.
+// state = base64url(JSON {h: "<tv host>", n: "<nonce>", p: <optional port, default 8765>}). Only private/.local hosts are allowed.
 (function () {
   var q = new URLSearchParams(location.search), m = document.getElementById("m");
   try {
@@ -23,7 +23,10 @@
     if (!ok) throw new Error("host non valido");
     var p = new URLSearchParams();
     ["code", "error", "state"].forEach(function (k) { if (q.get(k)) p.set(k, q.get(k)); });
-    location.replace("http://" + h + ":8765/callback?" + p.toString());
+    // Optional port (st.p): the app falls back to another port when 8765 is taken by a different local program.
+    var port = parseInt(st.p, 10);
+    if (!(port >= 1024 && port <= 65535)) port = 8765;
+    location.replace("http://" + h + ":" + port + "/callback?" + p.toString());
   } catch (e) {
     m.textContent = "Richiesta non valida: " + e.message;
   }
